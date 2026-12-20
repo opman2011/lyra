@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listen on Lyra</title>
+  <meta property="og:title" content="Listen on Lyra" />
+  <meta property="og:description" content="Tap to open this song or playlist directly inside the Lyra Music app." />
+  <meta name="theme-color" content="#191414" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #191414;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #241F1F;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #3B82F6;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 22px; margin-bottom: 8px; line-height: 1.3; }
+    p { color: #A1A1AA; font-size: 14px; margin-bottom: 22px; line-height: 1.45; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .primary { background: #3B82F6; color: #FFFFFF; }
+    .secondary { background: #191414; color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.12); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">LYRA MUSIC</div>
+    <h1 id="title">Open in Lyra</h1>
+    <p id="subtitle">Ad-free music streaming for friends and family.</p>
+    <a id="openBtn" class="btn primary" href="#">Open in Lyra App</a>
+    <a class="btn secondary" href="https://github.com/opman2011/lyra/releases/latest">Download Latest Lyra APK</a>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const song = params.get('song');
+    const playlist = params.get('playlist');
+    const t = params.get('t');
+    const a = params.get('a');
+    const fallback = encodeURIComponent('https://github.com/opman2011/lyra/releases/latest');
+
+    const query = params.toString();
+    const intentUrl = 'intent://open' + (query ? '?' + query : '') +
+      '#Intent;scheme=com.lyra.music;package=com.lyra.music;S.browser_fallback_url=' +
+      fallback + ';end';
+
+    document.getElementById('openBtn').href = intentUrl;
+
+    if (song) {
+      document.getElementById('title').textContent = t || 'Shared Song';
+      document.getElementById('subtitle').textContent = a ? 'by ' + a + ' — tap below to play in Lyra' : 'Tap below to play this song in Lyra';
+      window.location.href = intentUrl;
+    } else if (playlist) {
+      document.getElementById('title').textContent = t || 'Shared Playlist';
+      document.getElementById('subtitle').textContent = 'Tap below to open this playlist in Lyra';
+      window.location.href = intentUrl;
+    }
+  </script>
+</body>
+</html>
