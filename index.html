@@ -1,92 +1,922 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Listen on Lyra</title>
-  <meta property="og:title" content="Listen on Lyra" />
-  <meta property="og:description" content="Tap to open this song or playlist directly inside the Lyra Music app." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3mzRag2B6rf1dj2Uea5U0eUMLnMcj5BKkR17GFs0GcA='; style-src 'sha256-ldNxp5gGgQV4sJTZneLzTR+ydeQWXlJd5VGJZG/EfT8='; img-src 'self' data:; connect-src 'none'; object-src 'none'; media-src 'none'; font-src 'none'; manifest-src 'none'; base-uri 'self'; form-action 'none'; require-trusted-types-for 'script';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#191414" />
+  <meta name="description" content="Open shared songs and playlists directly in Lyra Music for Android and Windows." />
+  <title>Listen on Lyra</title>
+
+  <meta property="og:title" content="Listen on Lyra" />
+  <meta property="og:description" content="Tap to open this song or playlist directly inside the Lyra Music app for Android and Windows." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://opman2011.github.io/lyra/" />
+  <meta property="og:site_name" content="Lyra Music" />
+  <meta property="og:image" content="https://opman2011.github.io/lyra/lyra_logo.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1024" />
+  <meta property="og:image:height" content="1024" />
+  <meta property="og:image:alt" content="Lyra Music logo" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Listen on Lyra" />
+  <meta name="twitter:description" content="Open this song or playlist directly inside the Lyra Music app for Android and Windows." />
+  <meta name="twitter:image" content="https://opman2011.github.io/lyra/lyra_logo.png" />
+  <meta name="twitter:image:alt" content="Lyra Music logo" />
+
+  <link rel="icon" type="image/png" href="./lyra_logo.png" />
+  <link rel="apple-touch-icon" href="./lyra_logo.png" />
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #191414;
-      color: #F8FAFC;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 20px;
+    @layer reset, base, components;
+
+    @layer reset {
+      html {
+        box-sizing: border-box;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+
+      body,
+      h1,
+      p,
+      ul {
+        margin: 0;
+        padding: 0;
+      }
     }
-    .card {
-      width: 100%;
-      max-width: 380px;
-      background: #241F1F;
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      border-radius: 20px;
-      padding: 28px 22px;
-      text-align: center;
+
+    @layer base {
+      :root {
+        color-scheme: dark;
+
+        --bg-canvas: #191414;
+        --bg-surface: #241F1F;
+        --bg-elevated: #1D1818;
+        --border-hairline: rgba(255, 255, 255, 0.08);
+        --border-control: rgba(255, 255, 255, 0.14);
+        --border-control-hover: rgba(255, 255, 255, 0.24);
+
+        --text-primary: #F8FAFC;
+        --text-secondary: #A1A1AA;
+        --text-on-accent: #101318;
+
+        --accent: #3B82F6;
+        --accent-hover: #60A5FA;
+        --accent-subtle: rgba(59, 130, 246, 0.12);
+        --accent-border: rgba(59, 130, 246, 0.3);
+
+        --status-error-bg: rgba(255, 255, 255, 0.06);
+        --status-error-border: rgba(255, 255, 255, 0.14);
+        --status-success: #4ADE80;
+        --status-fail: #FCA5A5;
+
+        --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+        --radius-card: 22px;
+        --radius-squircle: 18px;
+        --radius-control: 12px;
+        --radius-pill: 999px;
+
+        --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      }
+
+      html {
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: clip;
+      }
+
+      body {
+        min-block-size: 100dvh;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        line-height: 1.5;
+        display: grid;
+        place-items: center;
+        padding: clamp(16px, 4vw, 32px);
+        position: relative;
+        overflow-x: clip;
+      }
+
+      ::selection {
+        background: var(--accent);
+        color: var(--text-on-accent);
+      }
+
+      :where(a:any-link, button):focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (prefers-contrast: more) {
+        :root {
+          --border-hairline: rgba(255, 255, 255, 0.28);
+          --border-control: rgba(255, 255, 255, 0.42);
+          --text-secondary: #D4D4D8;
+        }
+      }
+
+      @media (forced-colors: active) {
+        .card,
+        .logo-mark,
+        .btn.secondary,
+        .share-url-row {
+          border: 1px solid CanvasText;
+        }
+
+        .btn.primary {
+          border: 1px solid Highlight;
+          background: Highlight;
+          color: HighlightText;
+        }
+
+        :where(a:any-link, button):focus-visible {
+          outline: 2px solid Highlight;
+          outline-offset: 3px;
+        }
+      }
     }
-    .badge {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(59, 130, 246, 0.16);
-      color: #3B82F6;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      margin-bottom: 14px;
+
+    @layer components {
+      .grain {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.038;
+        z-index: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        inline-size: min(100%, 420px);
+        display: grid;
+        gap: 14px;
+      }
+
+      .card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-card);
+        padding: clamp(24px, 6vw, 32px) clamp(20px, 5vw, 28px);
+        box-shadow: var(--shadow-card);
+        display: grid;
+        gap: 22px;
+        text-align: center;
+      }
+
+      @supports (corner-shape: squircle) {
+        .card {
+          corner-shape: squircle;
+          border-radius: 30px;
+        }
+
+        .logo-mark {
+          corner-shape: squircle;
+          border-radius: 24px;
+        }
+      }
+
+      .card-top {
+        display: grid;
+        justify-items: center;
+        gap: 16px;
+      }
+
+      .logo-mark {
+        inline-size: 64px;
+        block-size: 64px;
+        border-radius: var(--radius-squircle);
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-hairline);
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+
+      .logo-img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: var(--radius-pill);
+        background-color: var(--accent-subtle);
+        border: 1px solid var(--accent-border);
+        color: #93C5FD;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1.2;
+      }
+
+      .card[data-state="invalid"] .eyebrow {
+        background-color: var(--status-error-bg);
+        border-color: var(--status-error-border);
+        color: var(--text-secondary);
+      }
+
+      .eyebrow-icon {
+        inline-size: 13px;
+        block-size: 13px;
+        flex: none;
+      }
+
+      .content {
+        display: grid;
+        gap: 8px;
+        min-inline-size: 0;
+      }
+
+      h1 {
+        font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.625rem);
+        font-weight: 650;
+        line-height: 1.24;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+
+      .subtitle {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+        text-wrap: pretty;
+        overflow-wrap: anywhere;
+      }
+
+      .share-url-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-control);
+        padding: 10px 12px;
+        min-inline-size: 0;
+      }
+
+      .share-url-icon {
+        inline-size: 14px;
+        block-size: 14px;
+        color: var(--text-secondary);
+        flex: none;
+      }
+
+      .share-url-text {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-inline-size: 0;
+        flex: 1;
+        text-align: start;
+      }
+
+      .actions {
+        display: grid;
+        gap: 10px;
+      }
+
+      .copy-control {
+        position: relative;
+        display: grid;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        inline-size: 100%;
+        min-block-size: 48px;
+        padding: 12px 18px;
+        border-radius: var(--radius-control);
+        border: 1px solid transparent;
+        font-family: inherit;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      }
+
+      .btn-icon {
+        inline-size: 17px;
+        block-size: 17px;
+        flex: none;
+      }
+
+      .btn.primary {
+        background-color: var(--accent);
+        color: var(--text-on-accent);
+      }
+
+      .btn.primary:hover {
+        background-color: var(--accent-hover);
+      }
+
+      .btn.secondary {
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        border-color: var(--border-control);
+      }
+
+      .btn.secondary:hover {
+        background-color: var(--bg-elevated);
+        border-color: var(--border-control-hover);
+      }
+
+      .btn .icon-check,
+      .btn .icon-alert {
+        display: none;
+      }
+
+      .btn[data-copied] .icon-copy,
+      .btn[data-failed] .icon-copy {
+        display: none;
+      }
+
+      .btn[data-copied] .icon-check {
+        display: block;
+      }
+
+      .btn[data-failed] .icon-alert {
+        display: block;
+      }
+
+      .btn[data-copied] {
+        border-color: rgba(74, 222, 128, 0.45);
+      }
+
+      .btn.primary[data-copied] {
+        background-color: #22C55E;
+        color: var(--text-on-accent);
+        border-color: transparent;
+      }
+
+      .btn.secondary[data-copied] {
+        color: var(--status-success);
+      }
+
+      .btn[data-failed] {
+        border-color: rgba(252, 165, 165, 0.45);
+      }
+
+      .btn.primary[data-failed] {
+        background-color: #3F2424;
+        color: var(--status-fail);
+      }
+
+      .btn.secondary[data-failed] {
+        color: var(--status-fail);
+      }
+
+      .copy-status {
+        min-block-size: 1.25em;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        opacity: 0;
+        transition: opacity 150ms ease;
+        margin-block-start: 4px;
+      }
+
+      .btn[data-copied] + .copy-status {
+        opacity: 1;
+        color: var(--status-success);
+      }
+
+      .btn[data-failed] + .copy-status {
+        opacity: 1;
+        color: var(--status-fail);
+      }
+
+      .copy-status:empty {
+        display: block;
+        margin-block-start: 0;
+        min-block-size: 0;
+        block-size: 0;
+        overflow: hidden;
+      }
+
+      .handoff-tip {
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+        padding-block-start: 4px;
+        text-wrap: pretty;
+      }
+
+      .text-link-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        padding-block-start: 2px;
+      }
+
+      .text-link {
+        color: var(--text-secondary);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        text-decoration: underline;
+        text-decoration-color: rgba(161, 161, 170, 0.35);
+        text-underline-offset: 3px;
+        min-block-size: 28px;
+        display: inline-flex;
+        align-items: center;
+        transition: color 150ms ease, text-decoration-color 150ms ease;
+      }
+
+      .text-link:hover {
+        color: var(--text-primary);
+        text-decoration-color: rgba(248, 250, 252, 0.6);
+      }
+
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        letter-spacing: 0.02em;
+        padding-inline: 8px;
+      }
+
+      .footer-sep {
+        opacity: 0.45;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .btn {
+          transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+        }
+
+        .btn:active {
+          transform: translateY(1px);
+        }
+      }
+
+      @media (pointer: coarse) {
+        .text-link {
+          min-block-size: 40px;
+        }
+      }
     }
-    h1 { font-size: 22px; margin-bottom: 8px; line-height: 1.3; }
-    p { color: #A1A1AA; font-size: 14px; margin-bottom: 22px; line-height: 1.45; }
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 14px;
-      border-radius: 12px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 10px;
-    }
-    .primary { background: #3B82F6; color: #FFFFFF; }
-    .secondary { background: #191414; color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.12); }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="badge">LYRA MUSIC</div>
-    <h1 id="title">Open in Lyra</h1>
-    <p id="subtitle">Ad-free music streaming for friends and family.</p>
-    <a id="openBtn" class="btn primary" href="#">Open in Lyra App</a>
-    <a class="btn secondary" href="https://github.com/opman2011/lyra/releases/latest">Download Latest Lyra APK</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="shell">
+    <main class="card" id="card" data-state="home">
+      <div class="card-top">
+        <div class="logo-mark">
+          <img class="logo-img" src="./lyra_logo.png" alt="Lyra" width="64" height="64" fetchpriority="high" decoding="async" />
+        </div>
+
+        <p class="eyebrow" id="eyebrow">
+          <svg class="eyebrow-icon" id="eyebrowIconError" viewBox="0 0 16 16" fill="none" aria-hidden="true" hidden>
+            <path d="M8 2.2 14 13H2L8 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M8 6.2v3.3M8 11.3h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <span id="eyebrowText">LYRA MUSIC</span>
+        </p>
+      </div>
+
+      <section class="content" aria-labelledby="title">
+        <h1 id="title">Listen on Lyra</h1>
+        <p class="subtitle" id="subtitle">Open shared songs and playlists directly in Lyra on Android and Windows.</p>
+      </section>
+
+      <div class="share-url-row" id="shareUrlRow" hidden>
+        <svg class="share-url-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M6.7 9.3a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.9.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M9.3 6.7a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.9-.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+        <code class="share-url-text" id="shareUrlValue"></code>
+      </div>
+
+      <div class="actions">
+        <a id="openBtn" class="btn primary" href="https://lyra-apk.vercel.app" rel="noopener noreferrer" hidden>
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M6.5 4.8 15.2 10l-8.7 5.2V4.8Z" fill="currentColor" />
+          </svg>
+          <span>Open in Lyra App</span>
+        </a>
+
+        <div class="copy-control" id="copyPrimaryWrap" hidden>
+          <button type="button" id="copyPrimaryBtn" class="btn primary" command="--copy" commandfor="shareUrlValue">
+            <svg class="btn-icon icon-copy" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="7" y="7" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.7" />
+              <path d="M5 13H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            <svg class="btn-icon icon-check" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.5 10.5 8.2 14.2 15.5 6.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg class="btn-icon icon-alert" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M6 6l8 8M14 6l-8 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+            </svg>
+            <span>Copy Link for Lyra</span>
+          </button>
+          <span class="copy-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <a id="downloadBtn" class="btn primary" href="https://lyra-apk.vercel.app" rel="noopener noreferrer">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 3.5v9M6.2 9.2 10 13l3.8-3.8M4 15.8h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span id="downloadBtnLabel">Download Lyra</span>
+        </a>
+
+        <div class="copy-control" id="copySecondaryWrap" hidden>
+          <button type="button" id="copySecondaryBtn" class="btn secondary" command="--copy" commandfor="shareUrlValue">
+            <svg class="btn-icon icon-copy" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="7" y="7" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.7" />
+              <path d="M5 13H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            <svg class="btn-icon icon-check" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.5 10.5 8.2 14.2 15.5 6.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg class="btn-icon icon-alert" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M6 6l8 8M14 6l-8 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+            </svg>
+            <span>Copy Link for Lyra</span>
+          </button>
+          <span class="copy-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <a id="releasesBtn" class="btn secondary" href="https://github.com/opman2011/lyra/releases/latest" rel="noopener noreferrer">
+          <span>Latest Release</span>
+        </a>
+
+        <p class="handoff-tip" id="handoffTip" hidden>
+          If Lyra doesn't open automatically, tap Open in Lyra App or open in Chrome.
+        </p>
+
+        <div class="text-link-row" id="extraLinks" hidden>
+          <a class="text-link" href="https://github.com/opman2011/lyra/releases/latest" rel="noopener noreferrer">Latest Release on GitHub</a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Lyra Music</span>
+      <span class="footer-sep" aria-hidden="true">/</span>
+      <span>Android &amp; Windows</span>
+    </footer>
   </div>
+
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const song = params.get('song');
-    const playlist = params.get('playlist');
-    const t = params.get('t');
-    const a = params.get('a');
-    const fallback = encodeURIComponent('https://github.com/opman2011/lyra/releases/latest');
+    (() => {
+      'use strict';
 
-    const query = params.toString();
-    const intentUrl = 'intent://open' + (query ? '?' + query : '') +
-      '#Intent;scheme=com.lyra.music;package=com.lyra.music;S.browser_fallback_url=' +
-      fallback + ';end';
+      const SITE_URL = 'https://lyra-apk.vercel.app';
+      const RELEASES_URL = 'https://github.com/opman2011/lyra/releases/latest';
+      const SHARE_BASE_URL = 'https://opman2011.github.io/lyra/';
+      const FALLBACK_URL_ENCODED = 'https%3A%2F%2Flyra-apk.vercel.app';
 
-    document.getElementById('openBtn').href = intentUrl;
+      const SONG_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+      const PLAYLIST_ID_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+      const CONTROL_AND_BIDI_RE = /[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+      const MAX_META_LEN = 120;
 
-    if (song) {
-      document.getElementById('title').textContent = t || 'Shared Song';
-      document.getElementById('subtitle').textContent = a ? 'by ' + a + ' — tap below to play in Lyra' : 'Tap below to play this song in Lyra';
-      window.location.href = intentUrl;
-    } else if (playlist) {
-      document.getElementById('title').textContent = t || 'Shared Playlist';
-      document.getElementById('subtitle').textContent = 'Tap below to open this playlist in Lyra';
-      window.location.href = intentUrl;
-    }
+      const card = document.getElementById('card');
+      const eyebrowIconError = document.getElementById('eyebrowIconError');
+      const eyebrowText = document.getElementById('eyebrowText');
+      const titleEl = document.getElementById('title');
+      const subtitleEl = document.getElementById('subtitle');
+      const shareUrlRow = document.getElementById('shareUrlRow');
+      const shareUrlValue = document.getElementById('shareUrlValue');
+      const openBtn = document.getElementById('openBtn');
+      const copyPrimaryWrap = document.getElementById('copyPrimaryWrap');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const downloadBtnLabel = document.getElementById('downloadBtnLabel');
+      const copySecondaryWrap = document.getElementById('copySecondaryWrap');
+      const releasesBtn = document.getElementById('releasesBtn');
+      const handoffTip = document.getElementById('handoffTip');
+      const extraLinks = document.getElementById('extraLinks');
+
+      function sanitizeText(raw) {
+        if (typeof raw !== 'string') return '';
+        const cleaned = raw
+          .replace(/[\t\r\n]+/g, ' ')
+          .replace(CONTROL_AND_BIDI_RE, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+        return Array.from(cleaned).slice(0, MAX_META_LEN).join('');
+      }
+
+      function parseShareParams() {
+        const params = new URLSearchParams(window.location.search);
+        const hasSong = params.has('song');
+        const hasPlaylist = params.has('playlist');
+
+        if (!hasSong && !hasPlaylist) {
+          return { kind: 'home' };
+        }
+
+        if (hasSong && hasPlaylist) {
+          return { kind: 'invalid' };
+        }
+
+        const title = sanitizeText(params.get('t'));
+
+        if (hasSong) {
+          const values = params.getAll('song');
+          const id = values.length === 1 ? values[0] : '';
+          if (!SONG_ID_RE.test(id)) {
+            return { kind: 'invalid' };
+          }
+          const artist = sanitizeText(params.get('a'));
+          const clean = new URLSearchParams();
+          clean.set('song', id);
+          if (title) clean.set('t', title);
+          if (artist) clean.set('a', artist);
+          const cleanQuery = clean.toString().replace(/\+/g, '%20');
+          return { kind: 'song', id, title, artist, cleanQuery };
+        }
+
+        const values = params.getAll('playlist');
+        const id = values.length === 1 ? values[0] : '';
+        if (!PLAYLIST_ID_RE.test(id)) {
+          return { kind: 'invalid' };
+        }
+        const clean = new URLSearchParams();
+        clean.set('playlist', id);
+        if (title) clean.set('t', title);
+        const cleanQuery = clean.toString().replace(/\+/g, '%20');
+        return { kind: 'playlist', id, title, artist: '', cleanQuery };
+      }
+
+      function detectPlatform() {
+        const ua = navigator.userAgent || '';
+        const chPlatform = (navigator.userAgentData && typeof navigator.userAgentData.platform === 'string')
+          ? navigator.userAgentData.platform
+          : '';
+        if (chPlatform === 'Android' || /Android/i.test(ua)) {
+          return 'android';
+        }
+        if (chPlatform === 'Windows' || /\bWindows NT\b|\bWin64\b|\bWin32\b|\bWOW64\b|\bWindows\b/i.test(ua)) {
+          return 'windows';
+        }
+        return 'other';
+      }
+
+      const copyTimers = new WeakMap();
+      let lastStatusMessage = '';
+
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.className = 'visually-copy-fallback';
+        field.setAttribute('aria-hidden', 'true');
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } catch {
+          return false;
+        } finally {
+          field.remove();
+          if (previousFocus && typeof previousFocus.focus === 'function') {
+            previousFocus.focus({ preventScroll: true });
+          }
+        }
+      }
+
+      function reportCopy(button, ok) {
+        const statusEl = button.nextElementSibling;
+        if (!statusEl) return;
+        window.clearTimeout(copyTimers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        let message = ok ? 'Copied' : 'Copy failed';
+        if (message === lastStatusMessage) {
+          message += '\u00A0';
+        }
+        lastStatusMessage = message;
+        statusEl.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        window.requestAnimationFrame(() => {
+          statusEl.textContent = message;
+        });
+        copyTimers.set(button, window.setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          statusEl.textContent = '';
+        }, 2000));
+      }
+
+      async function copyFromTarget(button, target) {
+        const text = target ? target.textContent.trim() : '';
+        if (!text) return;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+            reportCopy(button, true);
+            return;
+          }
+        } catch {
+          // Fall through to synchronous legacyCopy fallback below.
+        }
+        reportCopy(button, legacyCopy(text));
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener('command', (event) => {
+          if (event.command === '--copy' && event.source && event.target) {
+            copyFromTarget(event.source, event.target);
+          }
+        }, true);
+      } else {
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented) return;
+          const button = event.target instanceof Element
+            ? event.target.closest('button[command="--copy"]')
+            : null;
+          if (!button) return;
+          const targetId = button.getAttribute('commandfor');
+          const target = targetId ? document.getElementById(targetId) : null;
+          if (target) copyFromTarget(button, target);
+        });
+      }
+
+      function scheduleAndroidHandoff(intentUrl) {
+        let timerId = 0;
+        let attempted = false;
+
+        const cancel = () => {
+          if (timerId) {
+            window.clearTimeout(timerId);
+            timerId = 0;
+          }
+        };
+
+        window.addEventListener('pagehide', cancel, { once: true });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState !== 'visible') {
+            cancel();
+          }
+        });
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) {
+            attempted = true;
+            cancel();
+          }
+        });
+
+        if (document.visibilityState !== 'visible') return;
+
+        timerId = window.setTimeout(() => {
+          timerId = 0;
+          if (attempted || document.visibilityState !== 'visible') return;
+          attempted = true;
+          window.location.assign(intentUrl);
+        }, 120);
+      }
+
+      const parsed = parseShareParams();
+      const platform = detectPlatform();
+
+      downloadBtn.setAttribute('href', SITE_URL);
+      releasesBtn.setAttribute('href', RELEASES_URL);
+
+      if (parsed.kind === 'invalid') {
+        card.dataset.state = 'invalid';
+        eyebrowIconError.removeAttribute('hidden');
+        eyebrowText.textContent = 'LINK UNAVAILABLE';
+        titleEl.textContent = 'Invalid or expired Lyra share link';
+        subtitleEl.textContent = "This link couldn't be verified. Download or open Lyra directly below.";
+        document.title = 'Invalid Link | Lyra';
+        downloadBtn.className = 'btn primary';
+        downloadBtnLabel.textContent = 'Download Lyra';
+        downloadBtn.hidden = false;
+        releasesBtn.hidden = false;
+        return;
+      }
+
+      if (parsed.kind === 'home') {
+        card.dataset.state = 'home';
+        eyebrowText.textContent = 'LYRA MUSIC';
+        titleEl.textContent = 'Listen on Lyra';
+        subtitleEl.textContent = 'Open shared songs and playlists directly in Lyra on Android and Windows.';
+        document.title = 'Listen on Lyra';
+        downloadBtn.className = 'btn primary';
+        downloadBtnLabel.textContent = 'Download Lyra';
+        downloadBtn.hidden = false;
+        releasesBtn.hidden = false;
+        return;
+      }
+
+      const isSong = parsed.kind === 'song';
+      const cleanShareUrl = SHARE_BASE_URL + '?' + parsed.cleanQuery;
+      const headingText = parsed.title || (isSong ? 'Shared Song' : 'Shared Playlist');
+
+      card.dataset.state = parsed.kind;
+      eyebrowText.textContent = isSong ? 'SHARED SONG' : 'SHARED PLAYLIST';
+      titleEl.textContent = headingText;
+      document.title = headingText + ' | Lyra';
+
+      shareUrlValue.textContent = cleanShareUrl;
+
+      if (platform === 'android') {
+        const intentUrl = 'intent://open?' + parsed.cleanQuery +
+          '#Intent;scheme=com.lyra.music;package=com.lyra.music;S.browser_fallback_url=' +
+          FALLBACK_URL_ENCODED + ';end';
+
+        if (isSong) {
+          subtitleEl.textContent = parsed.artist
+            ? 'by ' + parsed.artist
+            : 'Tap below to play this song in Lyra.';
+        } else {
+          subtitleEl.textContent = 'Tap below to open this playlist in Lyra.';
+        }
+
+        openBtn.setAttribute('href', intentUrl);
+        openBtn.hidden = false;
+
+        downloadBtn.className = 'btn secondary';
+        downloadBtnLabel.textContent = 'Download Lyra';
+        downloadBtn.hidden = false;
+
+        releasesBtn.hidden = true;
+        handoffTip.hidden = false;
+        extraLinks.hidden = false;
+
+        scheduleAndroidHandoff(intentUrl);
+        return;
+      }
+
+      shareUrlRow.hidden = false;
+
+      if (platform === 'windows') {
+        if (isSong) {
+          subtitleEl.textContent = parsed.artist
+            ? 'by ' + parsed.artist
+            : 'Copy this link to play this song in Lyra for Windows.';
+        } else {
+          subtitleEl.textContent = 'Copy this link to open this playlist in Lyra for Windows.';
+        }
+
+        copyPrimaryWrap.hidden = false;
+        downloadBtn.className = 'btn secondary';
+        downloadBtnLabel.textContent = 'Download Lyra for Windows & Android';
+        downloadBtn.hidden = false;
+        releasesBtn.hidden = true;
+        extraLinks.hidden = false;
+        return;
+      }
+
+      if (isSong) {
+        subtitleEl.textContent = parsed.artist
+          ? 'by ' + parsed.artist
+          : 'Open this song in Lyra for Android or Windows.';
+      } else {
+        subtitleEl.textContent = 'Open this playlist in Lyra for Android or Windows.';
+      }
+
+      downloadBtn.className = 'btn primary';
+      downloadBtnLabel.textContent = 'Download Lyra';
+      downloadBtn.hidden = false;
+      copySecondaryWrap.hidden = false;
+      releasesBtn.hidden = true;
+      extraLinks.hidden = false;
+    })();
   </script>
 </body>
 </html>
