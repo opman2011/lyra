@@ -3,28 +3,28 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3mzRag2B6rf1dj2Uea5U0eUMLnMcj5BKkR17GFs0GcA='; style-src 'sha256-ldNxp5gGgQV4sJTZneLzTR+ydeQWXlJd5VGJZG/EfT8='; img-src 'self' data:; connect-src 'none'; object-src 'none'; media-src 'none'; font-src 'none'; manifest-src 'none'; base-uri 'self'; form-action 'none'; require-trusted-types-for 'script';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Lsb1TYl7gdvMuXCt2pt12ZzhQVZfb7SGXivPSJ8XVns='; style-src 'sha256-ldNxp5gGgQV4sJTZneLzTR+ydeQWXlJd5VGJZG/EfT8='; img-src 'self' data:; connect-src 'none'; object-src 'none'; media-src 'none'; font-src 'none'; manifest-src 'none'; base-uri 'self'; form-action 'none'; require-trusted-types-for 'script';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#191414" />
   <meta name="description" content="Open shared songs and playlists directly in Lyra Music for Android and Windows." />
   <title>Listen on Lyra</title>
 
-  <meta property="og:title" content="Listen on Lyra" />
-  <meta property="og:description" content="Tap to open this song or playlist directly inside the Lyra Music app for Android and Windows." />
+  <meta property="og:title" content="Lyra — Ad-Free Music for Android &amp; Windows" />
+  <meta property="og:description" content="Stream ad-free music with synced lyrics, Smart Autoplay, and encrypted offline playback on Android and Windows PC." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://opman2011.github.io/lyra/" />
-  <meta property="og:site_name" content="Lyra Music" />
-  <meta property="og:image" content="https://opman2011.github.io/lyra/lyra_logo.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="1024" />
-  <meta property="og:image:height" content="1024" />
-  <meta property="og:image:alt" content="Lyra Music logo" />
+  <meta property="og:site_name" content="Lyra" />
+  <meta property="og:image" content="https://lyra-apk.vercel.app/og-banner.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Lyra — Ad-Free Music for Android and Windows" />
 
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Listen on Lyra" />
-  <meta name="twitter:description" content="Open this song or playlist directly inside the Lyra Music app for Android and Windows." />
-  <meta name="twitter:image" content="https://opman2011.github.io/lyra/lyra_logo.png" />
-  <meta name="twitter:image:alt" content="Lyra Music logo" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Lyra — Ad-Free Music for Android &amp; Windows" />
+  <meta name="twitter:description" content="Stream ad-free music with synced lyrics, Smart Autoplay, and encrypted offline playback on Android and Windows PC." />
+  <meta name="twitter:image" content="https://lyra-apk.vercel.app/og-banner.jpg" />
+  <meta name="twitter:image:alt" content="Lyra — Ad-Free Music for Android and Windows" />
 
   <link rel="icon" type="image/png" href="./lyra_logo.png" />
   <link rel="apple-touch-icon" href="./lyra_logo.png" />
@@ -592,9 +592,11 @@
     </main>
 
     <footer class="footer">
-      <span>Lyra Music</span>
+      <span>Lyra</span>
       <span class="footer-sep" aria-hidden="true">/</span>
-      <span>Android &amp; Windows</span>
+      <a class="text-link" href="https://lyra-apk.vercel.app/privacy.html" rel="noopener noreferrer">Privacy</a>
+      <span class="footer-sep" aria-hidden="true">/</span>
+      <a class="text-link" href="https://lyra-apk.vercel.app/content-policy.html" rel="noopener noreferrer">18+ Policy</a>
     </footer>
   </div>
 
@@ -819,9 +821,9 @@
       if (parsed.kind === 'invalid') {
         card.dataset.state = 'invalid';
         eyebrowIconError.removeAttribute('hidden');
-        eyebrowText.textContent = 'LINK UNAVAILABLE';
-        titleEl.textContent = 'Invalid or expired Lyra share link';
-        subtitleEl.textContent = "This link couldn't be verified. Download or open Lyra directly below.";
+        eyebrowText.textContent = 'ERR-404';
+        titleEl.textContent = 'Link unavailable';
+        subtitleEl.textContent = 'This share link may have moved, expired, or been made private. Open or download Lyra below.';
         document.title = 'Invalid Link | Lyra';
         downloadBtn.className = 'btn primary';
         downloadBtnLabel.textContent = 'Download Lyra';
